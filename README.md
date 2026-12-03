@@ -78,7 +78,7 @@ the things it should not do. It ships inside the gem, so
 | **Storage**  | `ideasbugs_feedbacks` — ordinary Active Record rows you can query and export |
 | **Deps**     | None. Plain JS — no Tailwind, no Stimulus, no importmap, no build step    |
 | **Auth**     | Lambdas over the raw request — Devise, Rails 8 auth, Basic auth, anything |
-| **i18n**     | 26 languages, RTL mirrored, English fallback                             |
+| **i18n**     | 27 languages, RTL mirrored, English fallback                             |
 | **Theme**    | Follows system light/dark. No config                                     |
 | **Turbo**    | Works with Turbo Drive out of the box                                    |
 | **CSP**      | Carries the request nonce. Works under strict `script-src`               |
@@ -385,7 +385,7 @@ first.
 ## Localization
 
 Every string resolves through Rails I18n under `ideasbugs.*` and follows the
-current `I18n.locale`. 26 languages ship; missing keys fall back to English;
+current `I18n.locale`. 27 languages ship; missing keys fall back to English;
 RTL locales render mirrored.
 
 <details>
@@ -393,8 +393,8 @@ RTL locales render mirrored.
 
 Arabic, Bengali, Bulgarian, Chinese (Simplified), Croatian, Dutch, English,
 French, German, Greek, Hindi, Indonesian, Italian, Japanese, Korean,
-Luxembourgish, Polish, Portuguese, Romanian, Russian, Spanish, Thai, Turkish,
-Ukrainian, Urdu, Vietnamese.
+Luxembourgish, Polish, Portuguese, Romanian, Russian, Slovenian, Spanish,
+Thai, Turkish, Ukrainian, Urdu, Vietnamese.
 
 Define the keys in your own locale files — yours win over the gem's:
 
