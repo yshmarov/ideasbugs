@@ -1,0 +1,26 @@
+sl:
+  ideasbugs:
+    button: "Povratne informacije"
+    title: "Prijavite napako ali predlagajte funkcijo"
+    kind: "Vrsta"
+    kinds:
+      bug: "Prijava napake"
+      feature: "Predlog funkcije"
+      other: "Drugo"
+    section: "Razdelek"
+    section_any: "Splošno"
+    message: "Vaše sporočilo"
+    message_placeholder: "Opišite napako ali napišite predlog…"
+    screenshots: "Posnetki zaslona"
+    screenshots_hint: "neobvezno, največ %{count} datotek, vsaka do %{size} MB"
+    submit: "Pošlji"
+    cancel: "Prekliči"
+    close: "Zapri"
+    thanks: "Hvala za povratne informacije!"
+    error_blank: "Vnesite sporočilo."
+    error_save: "Sporočila ni bilo mogoče poslati. Poskusite znova."
+    error_too_many: "Preveč posnetkov zaslona (največ %{count})."
+    error_too_large: "Posnetek zaslona je prevelik (največ %{size} MB)."
+    error_rate_limited: "Poslali ste preveč sporočil. Počakajte trenutek in poskusite znova."
+    dashboard:
+      title: "IdeasBugs"

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Add Slovenian labels, validation messages, and confirmations to the feedback
+  widget. Hosts can use the locale through Rails I18n with no setup changes.
+
 ## [1.4.0] - 2026-11-10
 
 - **Typed authors.** `Feedback.submit` and the widget store the author's class
