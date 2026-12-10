@@ -34,14 +34,16 @@
   --ib-bg: #f6f7f9;
   --ib-surface: #fff;
   --ib-text: #1c2024;
-  --ib-muted: #6b7280;
+  --ib-muted: #5f6673;
   --ib-border: #e5e7eb;
   --ib-accent: #2563eb;
   --ib-accent-text: #fff;
+  /* Text on a badge or any other fill of the colours below. */
+  --ib-on-fill: #fff;
   --ib-code: #f0f1f3;
   /* The four semantic states every gem in the family badges something with. */
-  --ib-success: #16a34a;
-  --ib-warning: #d97706;
+  --ib-success: #15803d;
+  --ib-warning: #b45309;
   --ib-danger: #dc2626;
   --ib-neutral: #6b7280;
 }
@@ -52,7 +54,16 @@
     --ib-text: #e6e8ea;
     --ib-muted: #9aa2ab;
     --ib-border: #2a313a;
-    --ib-accent: #3b82f6;
+    /* Dark mode flips the fills light and the text on them dark. These
+       colours are also text and links on the dark surface, and no shade
+       reaches 4.5:1 both under white text and on #1a1f26. */
+    --ib-accent: #60a5fa;
+    --ib-accent-text: #111418;
+    --ib-on-fill: #111418;
+    --ib-success: #4ade80;
+    --ib-warning: #fbbf24;
+    --ib-danger: #f87171;
+    --ib-neutral: #9aa2ab;
     --ib-code: #232a33;
   }
 }
@@ -66,6 +77,8 @@
   & * { box-sizing: border-box; }
   & a { color: var(--ib-accent); text-decoration: none; }
   & a:hover { text-decoration: underline; }
+  /* Inside running text the link colour alone is too close to the text's. */
+  & :is(p:not(.mobile-back), li, dd, .breadcrumb) a:not(.button) { text-decoration: underline; text-underline-offset: 2px; }
   & :focus-visible { outline: 2px solid var(--ib-accent); outline-offset: 2px; }
 
   /* Page furniture. `.container` is the reading width; an index page widens it
@@ -168,7 +181,7 @@
   & td.row-actions form { display: inline-block; }
   & td.row-actions form + form { margin-left: 6px; }
 
-  & .badge { display: inline-flex; padding: 2px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  & .badge { display: inline-flex; padding: 2px 10px; border-radius: 999px; color: var(--ib-on-fill); font-size: 12px; font-weight: 600; white-space: nowrap; }
   & .badge.locale { border: 1px solid var(--ib-border); background: transparent; color: var(--ib-muted); }
   & code.key { max-width: 100%; padding: 2px 7px; border-radius: 6px; background: var(--ib-code); font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 

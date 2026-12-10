@@ -19,7 +19,7 @@
           <button type="button" class="status-<%= status %> current" aria-current="true"><%= label %></button>
         <% else %>
           <button name="feedback[status]" value="<%= status %>" class="status-<%= status %>"
-                  aria-label="<%= t("ideasbugs.dashboard.move_to_#{status}", default: "Mark #{status.humanize.downcase}") %>">
+                  title="<%= t("ideasbugs.dashboard.move_to_#{status}", default: "Mark #{status.humanize.downcase}") %>">
             <%= label %>
           </button>
         <% end %>

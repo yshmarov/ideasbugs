@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-11
+
+- Dashboard text and badge colours reach 4.5:1 contrast in light and dark
+  mode. Light mode: muted text is darker (`#5f6673`), and so are the
+  success (`#15803d`) and warning (`#b45309`) fills behind white badge text.
+  Dark mode: the accent and status colours are lighter (`#60a5fa`, `#4ade80`,
+  `#fbbf24`, `#f87171`, `#9aa2ab`) and the text on them is dark, because the
+  same colours are also links and labels on the dark surface, and no single
+  shade passes in both places. Links inside running text are underlined.
+- The type filter has an accessible name. The status buttons are named by
+  the status they show, with the action ("Reopen") as their tooltip, so
+  speech input can find them by what is on screen. The dialog keeps a name
+  after the form is sent, and errors are readable in dark mode. The
+  dashboard layout sets `lang`.
+- Costs: the dark dashboard looks different. Primary buttons, the active
+  tab and badges are light with dark text where they were saturated with
+  white text. Badge text now comes from a new `--ib-on-fill` property
+  (white in light mode, `#111418` in dark); a host that restyles badges
+  through the `--ib-*` properties should set it too.
+
+## [1.4.1] - 2026-12-03
+
 - Add Slovenian labels, validation messages, and confirmations to the feedback
   widget. Hosts can use the locale through Rails I18n with no setup changes.
 
