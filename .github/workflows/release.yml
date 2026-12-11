@@ -76,19 +76,24 @@ jobs:
           GEM_NAME: ideasbugs
         run: |
           version="${GITHUB_REF_NAME#v}"
-          for attempt in 1 2 3 4 5 6
+          local_sha="$(sha256sum "$GEM_NAME-$version.gem" | cut -d' ' -f1)"
+          # The query string skips the API's 60-second cache.
+          for attempt in $(seq 1 12)
           do
-            if ruby -rjson -rnet/http -ruri -e '
-              name, version = ARGV
-              uri = URI("https://rubygems.org/api/v1/versions/#{name}.json")
-              versions = JSON.parse(Net::HTTP.get(uri))
-              exit(versions.any? { |item| item.fetch("number") == version } ? 0 : 1)
-            ' "$GEM_NAME" "$version"
+            if body="$(curl -fsS "https://rubygems.org/api/v2/rubygems/$GEM_NAME/versions/$version.json?attempt=$attempt-$(date +%s)")"
             then
+              remote_sha="$(jq -r .sha <<< "$body")"
+              if [ "$remote_sha" != "$local_sha" ]
+              then
+                # Builds are not byte-for-byte reproducible, so a re-run can
+                # differ from the build RubyGems kept; check it if unexpected.
+                echo "::warning::RubyGems holds a different build of $GEM_NAME $version ($remote_sha) than this run made ($local_sha)."
+              fi
+              echo "$GEM_NAME $version is on RubyGems."
               exit 0
             fi
-            echo "RubyGems has not indexed $GEM_NAME $version yet (attempt $attempt/6)."
-            sleep 5
+            echo "RubyGems does not list $GEM_NAME $version yet (attempt $attempt/12)."
+            sleep 15
           done
           exit 1
       - name: Create the GitHub release
