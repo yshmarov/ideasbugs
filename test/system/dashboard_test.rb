@@ -96,6 +96,7 @@ class DashboardSystemTest < ApplicationSystemTestCase
   test 'the list picks up new feedback without losing focus or the open one' do
     visit "/feedback?feedback_id=#{@feedback.id}"
     assert_selector '.detail-panel'
+    assert_selector '.record-row'
     page.execute_script("document.querySelector('.record-row').focus()")
 
     create_feedback(message: 'Just arrived')
