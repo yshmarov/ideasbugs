@@ -175,14 +175,18 @@ class RactorRequestsTest < Minitest::Test
     assert_includes headers['cache-control'], 'no-store'
   end
 
-  def test_admin_status_update_preserves_record_url_generation
+  def test_the_dashboard_reads_and_writes_one_feedback
     record = Ideasbugs::Feedback.create!(kind: 'bug', message: 'triage', tenant: 'triage')
     headers = { 'HTTP_X_ADMIN' => 'yes', 'HTTP_X_TENANT' => 'triage' }
-    status, response_headers, body = request('PATCH', "/feedback/feedbacks/#{record.id}",
-                                             params: { feedback: { status: 'in_review' } }, headers: headers)
-    assert_equal 303, status, body
-    assert_equal "/feedback/feedbacks/#{record.id}", URI(response_headers.fetch('location')).path
+    path = "/feedback/dashboard/feedbacks/#{record.id}"
+    status, _, body = request('GET', path, headers: headers)
+    assert_equal 200, status, body
+    assert_equal 'triage', JSON.parse(body).dig('feedback', 'message')
+    status, _, body = request('PATCH', path, params: { feedback: { status: 'in_review' } }, headers: headers)
+    assert_equal 200, status, body
     assert record.reload.in_review?
+    status, _, body = request('GET', "/feedback/feedbacks/#{record.id}", headers: headers)
+    assert_equal 200, status, body
   end
 
   def test_host_model_feedback_resolver_runs_in_a_worker_ractor
@@ -218,8 +222,10 @@ class RactorRequestsTest < Minitest::Test
       assert_equal 200, status, body
       assert_includes headers['content-type'], 'javascript'
       assert_includes body, 'ideasbugs'
-      status, _, body = request('GET', '/feedback/dashboard.css')
-      assert_equal 200, status, body
+      %w[dashboard.css dashboard.js].each do |asset|
+        status, _, body = request('GET', "/feedback/#{asset}")
+        assert_equal 200, status, body
+      end
       status, _, body = request('GET', '/feedback')
       assert_equal 403, status, body
       status, _, body = request('GET', '/feedback', headers: { 'HTTP_X_ADMIN' => 'yes' })
@@ -237,7 +243,8 @@ class RactorRequestsTest < Minitest::Test
       assert_equal tenant, record.author_id
       assert_equal 'ractor@example.com:notified', record.author_label
     end
-    status, _, body = request('GET', '/feedback', headers: { 'HTTP_X_ADMIN' => 'yes', 'HTTP_X_TENANT' => 'alpha' })
+    status, _, body = request('GET', '/feedback/dashboard/feedbacks',
+                              headers: { 'HTTP_X_ADMIN' => 'yes', 'HTTP_X_TENANT' => 'alpha' })
     assert_equal 200, status, body
     assert_includes body, 'Ractor alpha'
     refute_includes body, 'Ractor beta'

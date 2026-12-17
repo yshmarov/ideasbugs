@@ -20,6 +20,10 @@ module Ideasbugs
       serve(Widget.javascript, Widget.fingerprint, 'text/javascript')
     end
 
+    def dashboard
+      serve(Widget.dashboard_javascript, Widget.dashboard_fingerprint, 'text/javascript')
+    end
+
     def dashboard_stylesheet
       serve(Widget.dashboard_stylesheet, Widget.dashboard_stylesheet_fingerprint, 'text/css')
     end

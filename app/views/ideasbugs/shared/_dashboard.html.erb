@@ -1,13 +1,21 @@
 <%# The dashboard's own shell, rendered by the views rather than the layout.
     That is deliberate: `config.admin_layout` and `config.base_controller_class`
-    both let a host replace the layout, and a stylesheet declared in a layout the
-    host replaces simply vanishes — the dashboard then renders unstyled.
-    Declaring it here means every layout works, host or gem.
+    both let a host replace the layout, and assets declared in a layout the host
+    replaces simply vanish — the dashboard then renders unstyled and empty.
+    Declaring them here means every layout works, host or gem.
 
-    The `ib-dashboard` wrapper is what scopes dashboard.css (see the comment at
-    the top of that file), so it has to enclose the content, not precede it. %>
+    The page itself is drawn by dashboard.js from the dashboard's JSON, into
+    #ib-inbox, using the config block below. The `ib-dashboard` wrapper is what
+    scopes dashboard.css (see the comment at the top of that file), so it has to
+    enclose the content, not precede it. %>
 <%= stylesheet_link_tag "#{dashboard_stylesheet_path}?v=#{Ideasbugs::Widget.dashboard_stylesheet_fingerprint}",
                         'data-turbo-track': 'reload' %>
+<%# Same-origin script instead of inline handlers, so the dashboard works under
+    strict script-src CSPs. %>
+<%= javascript_include_tag "#{dashboard_script_path}?v=#{Ideasbugs::Widget.dashboard_fingerprint}",
+                           defer: true, nonce: true %>
 <div class="ib-dashboard">
   <%= yield %>
+  <%= ideasbugs_dashboard_config_tag(dashboard) %>
+  <div id="ib-inbox" class="ib-inbox"></div>
 </div>

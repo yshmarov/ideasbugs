@@ -15,10 +15,6 @@ module Ideasbugs
       ActiveSupport.on_load(:before_ractorize) { Ideasbugs::RactorSupport.prepare! }
     end
 
-    rake_tasks do
-      load File.expand_path('../tasks/ideasbugs_tasks.rake', __dir__)
-    end
-
     initializer 'ideasbugs.helper' do
       ActiveSupport.on_load(:action_view) do
         include Ideasbugs::WidgetHelper

@@ -15,6 +15,10 @@ module Ideasbugs
   class DashboardController < Ideasbugs.base_controller
     include RequestContext
 
+    # Named explicitly: Rails only includes an engine's helpers by itself when
+    # the superclass is ActionController::Base, not a host's base controller.
+    helper DashboardHelper
+
     # A host base controller brings its own layout, and declaring one here would
     # override it. So the gem only claims the layout when it owns the decision:
     # no host base controller, or a host that named an `admin_layout` explicitly.

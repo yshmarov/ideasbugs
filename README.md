@@ -428,6 +428,8 @@ stored-data boundary, and deletion/retention guidance.
   Storage blob URLs. A screenshot can contain anything the user's screen
   showed, so it's reachable only by someone who passes `authorize_admin`,
   whatever your app's blob settings are.
+- **A hidden honeypot field** drops guest submissions from bots that fill every
+  field.
 - **Rate-limited per IP** (10/min by default, Rails 7.2+), so one bot can't
   flood your database with uploads.
 - **Uploads validated server-side** — count, size, and images-only content

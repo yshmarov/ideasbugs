@@ -23,6 +23,7 @@ class BackboneTest < ActionDispatch::IntegrationTest
 
         assert_response :ok, "#{path} (layout #{layout.inspect}) did not render"
         assert_includes response.body, 'dashboard.css?v=', "#{path} is missing the stylesheet"
+        assert_includes response.body, 'dashboard.js?v=', "#{path} is missing the script"
         assert_includes response.body, 'class="ib-dashboard"', "#{path} is missing the scoping wrapper"
       end
     end
@@ -61,7 +62,7 @@ class BackboneTest < ActionDispatch::IntegrationTest
       assert_equal Ideasbugs::ApplicationController, controller.superclass,
                    "#{controller} must not inherit the host's base controller"
     end
-    [Ideasbugs::FeedbacksController, Ideasbugs::ScreenshotsController].each do |controller|
+    [Ideasbugs::FeedbacksController, Ideasbugs::QueueController, Ideasbugs::ScreenshotsController].each do |controller|
       assert_equal Ideasbugs::DashboardController, controller.superclass
     end
   end

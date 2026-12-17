@@ -41,10 +41,10 @@ module Ideasbugs
       feedback!(message: 'Globex bug', tenant: 'globex')
       authorize_admin!
 
-      get '/feedback', params: { tenant: 'acme' }
+      get '/feedback/dashboard/feedbacks', params: { tenant: 'acme' }
       assert_response :ok
-      assert_includes response.body, 'Acme bug'
-      assert_not_includes response.body, 'Globex bug'
+      assert_equal(['Acme bug'], response.parsed_body['feedbacks'].map { |row| row['excerpt'] })
+      assert_equal 1, response.parsed_body['counts']['open']
     end
 
     test 'an admin cannot open, triage, or delete another tenant record' do
@@ -54,13 +54,31 @@ module Ideasbugs
       get "/feedback/feedbacks/#{other.id}", params: { tenant: 'acme' }
       assert_response :not_found
 
-      patch "/feedback/feedbacks/#{other.id}", params: { tenant: 'acme', feedback: { status: 'resolved' } }
+      get "/feedback/dashboard/feedbacks/#{other.id}", params: { tenant: 'acme' }
+      assert_response :not_found
+
+      patch "/feedback/dashboard/feedbacks/#{other.id}", params: { tenant: 'acme', feedback: { status: 'resolved' } }
       assert_response :not_found
       assert_equal 'open', other.reload.status
 
-      delete "/feedback/feedbacks/#{other.id}", params: { tenant: 'acme' }
+      delete "/feedback/dashboard/feedbacks/#{other.id}", params: { tenant: 'acme' }
       assert_response :not_found
       assert Feedback.exists?(other.id)
+    end
+
+    test "another tenant's activity does not move the list's token" do
+      authorize_admin!
+      token = lambda do
+        get '/feedback/dashboard/feedbacks/token', params: { tenant: 'acme' }
+        response.parsed_body['token']
+      end
+      before = token.call
+
+      feedback!(message: 'Globex bug', tenant: 'globex')
+      assert_equal before, token.call
+
+      feedback!(message: 'Acme bug', tenant: 'acme')
+      assert_not_equal before, token.call
     end
 
     # --- screenshot isolation ------------------------------------------------

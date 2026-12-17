@@ -21,6 +21,12 @@ module Ideasbugs
                  with: -> { render json: { errors: [t_error(:error_rate_limited)] }, status: :too_many_requests })
     end
 
+    before_action :discard_honeypot
+
+    # The name of a field the widget hides from people and screen readers. Only
+    # a bot that fills every field it finds sends it with a value.
+    HONEYPOT = :website
+
     def create
       feedback = Feedback.submit(
         params.require(:feedback).permit(*Feedback::SUBMITTED_ATTRIBUTES),
@@ -38,6 +44,16 @@ module Ideasbugs
     end
 
     private
+
+    # Answers as a saved submission would, so a bot learns nothing, but stores
+    # nothing and runs no hook. Signed-in users are never checked: an account
+    # is already a better signal than a field.
+    def discard_honeypot
+      return if params[HONEYPOT].blank? || current_author
+
+      Rails.logger.info('[ideasbugs] discarded a submission that filled the honeypot')
+      head :created
+    end
 
     def t_error(key, **)
       Feedback.submission_error(key, **)
