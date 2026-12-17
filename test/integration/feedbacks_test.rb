@@ -170,4 +170,24 @@ class FeedbacksTest < ActionDispatch::IntegrationTest
 
     assert_response :created
   end
+
+  test 'a guest submission that fills the honeypot looks saved and is dropped' do
+    notified = false
+    Ideasbugs.config.on_submit = ->(_feedback) { notified = true }
+
+    assert_no_difference 'Ideasbugs::Feedback.count' do
+      post '/feedback/feedbacks', params: { website: 'https://spam.example', feedback: { kind: 'bug', message: 'Buy' } }
+    end
+
+    assert_response :created
+    assert_not notified
+  end
+
+  test 'a signed-in user is never dropped by the honeypot' do
+    Ideasbugs.config.current_user = ->(_request) { Struct.new(:id, :email).new(7, 'ada@example.com') }
+
+    assert_difference 'Ideasbugs::Feedback.count', 1 do
+      post '/feedback/feedbacks', params: { website: 'autofilled', feedback: { kind: 'bug', message: 'Real' } }
+    end
+  end
 end

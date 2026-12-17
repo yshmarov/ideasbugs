@@ -92,4 +92,4 @@ jobs:
       - name: Run RuboCop
         run: bundle exec rubocop
       - name: Check widget syntax
-        run: node --check lib/ideasbugs/widget.js
+        run: node --check lib/ideasbugs/widget.js && node --check lib/ideasbugs/dashboard.js

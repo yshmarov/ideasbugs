@@ -13,6 +13,7 @@ module Ideasbugs
   # host's asset namespace or precompiled output.
   module Widget
     SOURCE = File.expand_path('widget.js', __dir__).freeze
+    DASHBOARD_SOURCE = File.expand_path('dashboard.js', __dir__).freeze
     DASHBOARD_STYLESHEET_SOURCE = File.expand_path('dashboard.css', __dir__).freeze
 
     # Right-to-left scripts, so the form renders mirrored for those locales.
@@ -24,6 +25,10 @@ module Ideasbugs
         @javascript ||= File.read(SOURCE)
       end
 
+      def dashboard_javascript
+        @dashboard_javascript ||= File.read(DASHBOARD_SOURCE)
+      end
+
       def dashboard_stylesheet
         @dashboard_stylesheet ||= File.read(DASHBOARD_STYLESHEET_SOURCE)
       end
@@ -33,6 +38,10 @@ module Ideasbugs
       # Safari has been caught ignoring must-revalidate on same-URL scripts.
       def fingerprint
         @fingerprint ||= Digest::MD5.hexdigest(javascript)
+      end
+
+      def dashboard_fingerprint
+        @dashboard_fingerprint ||= Digest::MD5.hexdigest(dashboard_javascript)
       end
 
       def dashboard_stylesheet_fingerprint

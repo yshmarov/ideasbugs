@@ -2,6 +2,38 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-17
+
+- The dashboard is drawn in the browser by `dashboard.js` from JSON, the way
+  livechat's inbox is. It looks the same, at the same URLs (`/feedback`,
+  `?feedback_id=`, `/feedback/feedbacks/:id`), with these differences:
+  - Opening feedback, filtering, searching and changing tabs happen in place,
+    and Back and Forward walk through them.
+  - The queue picks up new and changed feedback by itself, every 15 seconds
+    while the tab is in front.
+  - A refused change says why next to the form and keeps what was typed.
+  - Times are in the reader's own time zone and language.
+  - Web addresses and emails in a message are links. Messages are still never
+    rendered as HTML.
+  - When the session or its CSRF token has expired, the page reloads once
+    instead of failing.
+- Fixed: under a Content Security Policy without `unsafe-inline`, **Delete**
+  deleted without asking, and picking a type did nothing until Search was
+  pressed. Both were inline handlers, which such a policy blocks.
+- The widget's form carries a honeypot: a field hidden from people and screen
+  readers. A guest submission that fills it gets the usual success response and
+  is dropped, with no row and no `on_submit`. Signed-in users are not checked.
+- Fixed: the queue looked up each row's screenshots with queries of its own.
+- Fixed: `ideasbugs:seed_demo` ran twice per call, because the engine loaded
+  its task file on top of the copy Rails already loads from `lib/tasks`.
+- Costs: the dashboard now needs JavaScript. The form endpoints the old pages
+  used are gone, all private: `PATCH` and `DELETE /feedbacks/:id`, and
+  `/feedbacks/:id/duplicate`. From Ruby, use `feedback.update!(status:)`,
+  `#mark_duplicate_of!` and `#destroy!`. The JSON under `<mount>/dashboard/` is
+  private too and may change in any release. No migration and no initializer
+  change. The honeypot stops bots that fill every field, not one that posts to
+  the endpoint directly; the rate limit is still the defence against that.
+
 ## [1.4.3] - 2026-12-11
 
 - Fixed: on Rails main, `ractorize!` failed at boot for an app with an

@@ -13,58 +13,66 @@ module Ideasbugs
       Feedback.create!({ kind: 'feature', message: message }.merge(attrs))
     end
 
-    test 'marking a duplicate takes it out of the queue and lists it on the original' do
-      original = feedback!('Export to CSV')
-      duplicate = feedback!('I need a CSV download')
-
-      post "/feedback/feedbacks/#{duplicate.id}/duplicate", params: { original_id: "##{original.id}" }
-
-      assert_redirected_to "/feedback/feedbacks?feedback_id=#{original.id}&status=open"
-      assert_equal original, duplicate.reload.duplicate_of
-
-      follow_redirect!
-
-      assert_select '.record-list', text: /I need a CSV download/, count: 0
-      assert_select '.tabs a.active .count', text: '1'
-      assert_select '.record-list', text: /Duplicates: 1/
-      assert_select '.duplicates a[href*=?]', "feedback_id=#{duplicate.id}", text: /I need a CSV download/
+    def queue
+      get '/feedback/dashboard/feedbacks'
+      response.parsed_body
     end
 
-    test 'a duplicate shows its original instead of a status switch, and can be taken back' do
+    test 'marking a duplicate takes it out of the queue and lists it on the original' do
+      original = feedback!('Export to CSV')
+      duplicate = feedback!('I need a CSV download', author_label: 'ada@example.com')
+
+      post "/feedback/dashboard/feedbacks/#{duplicate.id}/duplicate", params: { original_id: "##{original.id}" }
+
+      assert_response :ok
+      assert_equal original.id, response.parsed_body.dig('original', 'id')
+      assert_equal original, duplicate.reload.duplicate_of
+
+      assert_equal([[original.id, 1]], queue['feedbacks'].map { |row| row.values_at('id', 'duplicates_count') })
+      assert_equal 1, queue['counts']['open']
+
+      get "/feedback/dashboard/feedbacks/#{original.id}"
+
+      assert_equal [{ 'id' => duplicate.id, 'status' => 'open', 'excerpt' => 'I need a CSV download',
+                      'author' => 'ada@example.com' }], response.parsed_body.dig('feedback', 'duplicates')
+    end
+
+    test 'a duplicate names its original, and can be taken back' do
       original = feedback!('Export to CSV', status: 'in_review')
       duplicate = feedback!('I need a CSV download')
       duplicate.mark_duplicate_of!(original)
 
-      get "/feedback/feedbacks/#{duplicate.id}"
+      get "/feedback/dashboard/feedbacks/#{duplicate.id}"
 
-      assert_select '.status-switch', count: 0
-      assert_select '.duplicate-of a[href*=?]', "feedback_id=#{original.id}"
-      assert_select '.mark-duplicate', count: 0
+      assert_equal original.id, response.parsed_body.dig('feedback', 'duplicate_of', 'id')
+      assert_equal 'in_review', response.parsed_body.dig('feedback', 'duplicate_of', 'status')
 
-      delete "/feedback/feedbacks/#{duplicate.id}/duplicate"
+      delete "/feedback/dashboard/feedbacks/#{duplicate.id}/duplicate"
 
+      assert_response :ok
+      assert_nil response.parsed_body.dig('feedback', 'duplicate_of')
       assert_not duplicate.reload.duplicate?
-      assert_redirected_to "/feedback/feedbacks?feedback_id=#{duplicate.id}&status=open"
     end
 
     test 'an unknown or cross-tenant original is refused with a message' do
       duplicate = feedback!('Acme ask', tenant: 'acme')
       elsewhere = feedback!('Globex ask', tenant: 'globex')
 
-      post "/feedback/feedbacks/#{duplicate.id}/duplicate", params: { tenant: 'acme', original_id: elsewhere.id }
-      follow_redirect!(params: { tenant: 'acme' })
+      post "/feedback/dashboard/feedbacks/#{duplicate.id}/duplicate",
+           params: { tenant: 'acme', original_id: elsewhere.id }
 
+      assert_response :unprocessable_entity
+      assert_equal [I18n.t('ideasbugs.dashboard.duplicate_not_found')], response.parsed_body['errors']
       assert_not duplicate.reload.duplicate?
-      assert_select '.flash.alert', text: I18n.t('ideasbugs.dashboard.duplicate_not_found')
     end
 
     test 'an invalid original explains why' do
       feedback = feedback!('Export to CSV')
 
-      post "/feedback/feedbacks/#{feedback.id}/duplicate", params: { original_id: feedback.id }
-      follow_redirect!
+      post "/feedback/dashboard/feedbacks/#{feedback.id}/duplicate", params: { original_id: feedback.id }
 
-      assert_select '.flash.alert', text: /must be another feedback/
+      assert_response :unprocessable_entity
+      assert_match(/must be another feedback/, response.parsed_body['errors'].join)
     end
   end
 
@@ -99,17 +107,25 @@ module Ideasbugs
 
       assert_not Feedback.tracks_duplicates?
 
-      get '/feedback', params: { feedback_id: feedback.id }
+      get '/feedback'
 
       assert_response :ok
-      assert_select '.record-list', text: /Export to CSV/
-      assert_select '.mark-duplicate', count: 0
+      assert_equal false, JSON.parse(css_select('script[data-ideasbugs-dashboard]').first.text)['tracks_duplicates']
 
-      post "/feedback/feedbacks/#{feedback.id}/duplicate", params: { original_id: feedback.id }
+      get '/feedback/dashboard/feedbacks'
+
+      assert_equal(['Export to CSV'], response.parsed_body['feedbacks'].map { |row| row['excerpt'] })
+
+      get "/feedback/dashboard/feedbacks/#{feedback.id}"
+
+      assert_nil response.parsed_body.dig('feedback', 'duplicate_of')
+      assert_empty response.parsed_body.dig('feedback', 'duplicates')
+
+      post "/feedback/dashboard/feedbacks/#{feedback.id}/duplicate", params: { original_id: feedback.id }
 
       assert_response :not_found
 
-      delete "/feedback/feedbacks/#{feedback.id}"
+      delete "/feedback/dashboard/feedbacks/#{feedback.id}"
 
       assert_not Feedback.exists?(feedback.id)
     end

@@ -1,10 +1,9 @@
 <% content_for :body_class, 'ib-show' %>
 
-<%= render layout: 'ideasbugs/shared/dashboard' do %>
+<%= render layout: 'ideasbugs/shared/dashboard',
+           locals: { dashboard: ideasbugs_dashboard_config('show', record_id: @feedback.id) } do %>
   <div class="breadcrumb">
     <%= link_to t('ideasbugs.dashboard.title', default: 'IdeasBugs'), root_path %>
     / #<%= @feedback.id %>
   </div>
-
-  <%= render 'feedback_panel', feedback: @feedback %>
 <% end %>
