@@ -28,7 +28,8 @@ module Ideasbugs
     # into the host's tables. See Ideasbugs.config.tenant.
     scope :for_tenant, ->(tenant) { where(tenant: tenant.presence) }
 
-    scope :newest_first, -> { order(id: :desc) }
+    # By time, not by id: a host's uuid keys have no order.
+    scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
     STATUSES.each do |status|
       scope status, -> { where(status:) }

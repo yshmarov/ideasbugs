@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-17
+
+- Fixed: in an app that keys its tables with uuids, the queue and a feedback's
+  duplicates were listed in random order, because "newest first" went by id. It
+  now goes by when they were filed.
+- Costs: rows you imported with an older `created_at` now sort by it, with integer
+  ids too. No migration.
+
 ## [1.5.0] - 2026-12-17
 
 - The dashboard is drawn in the browser by `dashboard.js` from JSON, the way

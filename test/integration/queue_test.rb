@@ -38,6 +38,14 @@ class QueueTest < ActionDispatch::IntegrationTest
     assert_equal before, queries.call
   end
 
+  # A host's uuid keys carry no order, so the list may not lean on ids.
+  test 'the list is newest first by time, whatever the ids say' do
+    create_feedback(message: 'newest')
+    create_feedback(message: 'older', created_at: 1.day.ago)
+
+    assert_equal %w[newest older], excerpts
+  end
+
   test 'every endpoint is behind authorize_admin' do
     feedback = create_feedback
     Ideasbugs.config.authorize_admin = ->(_request) { false }
