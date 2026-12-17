@@ -23,6 +23,21 @@ class QueueTest < ActionDispatch::IntegrationTest
     response.parsed_body['token']
   end
 
+  test 'the queue loads its screenshots once, however many rows it has' do
+    queries = lambda do
+      seen = []
+      count = ->(*, payload) { seen << payload[:sql] if payload[:sql].include?('active_storage_attachments') }
+      ActiveSupport::Notifications.subscribed(count, 'sql.active_record') { queue }
+      seen.size
+    end
+    create_feedback
+    queue
+    before = queries.call
+    3.times { create_feedback }
+
+    assert_equal before, queries.call
+  end
+
   test 'every endpoint is behind authorize_admin' do
     feedback = create_feedback
     Ideasbugs.config.authorize_admin = ->(_request) { false }

@@ -23,6 +23,7 @@
 - The widget's form carries a honeypot: a field hidden from people and screen
   readers. A guest submission that fills it gets the usual success response and
   is dropped, with no row and no `on_submit`. Signed-in users are not checked.
+- Fixed: the queue looked up each row's screenshots with queries of its own.
 - Fixed: `ideasbugs:seed_demo` ran twice per call, because the engine loaded
   its task file on top of the copy Rails already loads from `lib/tasks`.
 - Costs: the dashboard now needs JavaScript. The form endpoints the old pages

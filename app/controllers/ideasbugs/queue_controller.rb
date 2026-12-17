@@ -18,7 +18,7 @@ module Ideasbugs
     def index
       status = Feedback::STATUSES.include?(params[:status]) ? params[:status] : 'open'
       page = params[:page].to_i.clamp(1, 1_000_000)
-      rows = filtered(tenant_scope.originals.where(status: status))
+      rows = filtered(with_screenshots(tenant_scope.originals.where(status: status)))
              .newest_first.offset((page - 1) * PER_PAGE).limit(PER_PAGE + 1).to_a
       feedbacks = rows.first(PER_PAGE)
       counts = tenant_scope.originals.group(:status).count
@@ -141,7 +141,7 @@ module Ideasbugs
         section: feedback.section.presence,
         created_at: feedback.created_at.iso8601,
         duplicates_count: duplicates_count,
-        screenshots_count: feedback.screenshots? ? feedback.screenshots.count : 0
+        screenshots_count: feedback.screenshots? ? feedback.screenshots.size : 0
       )
     end
 
@@ -172,6 +172,11 @@ module Ideasbugs
     end
 
     # At the engine's gated route, never a public blob URL.
+    # Loaded with the rows: each says how many screenshots it has.
+    def with_screenshots(scope)
+      Feedback.method_defined?(:screenshots) ? scope.preload(:screenshots_attachments) : scope
+    end
+
     def screenshots_json(feedback)
       return [] unless feedback.screenshots?
 
