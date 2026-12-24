@@ -1,0 +1,48 @@
+# Publishes the feedback_engine deprecation pointer from this tag only, via
+# RubyGems trusted publishing. The ideasbugs gem is released from main.
+name: Release
+
+on:
+  push:
+    tags: ["v0.4.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - name: Verify tag matches gem version
+        run: |
+          version="$(ruby -e 'print Gem::Specification.load("feedback_engine.gemspec").version')"
+          test "$GITHUB_REF_NAME" = "v$version"
+      - name: Build
+        run: gem build feedback_engine.gemspec
+      - uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - name: Push the gem
+        run: gem push "feedback_engine-${GITHUB_REF_NAME#v}.gem"
+      - name: Verify the published version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for attempt in $(seq 1 12)
+          do
+            if curl -fsS "https://rubygems.org/api/v2/rubygems/feedback_engine/versions/$version.json?attempt=$attempt-$(date +%s)" >/dev/null
+            then
+              echo "feedback_engine $version is on RubyGems."
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
