@@ -79,7 +79,7 @@ the things it should not do. It ships inside the gem, so
 | **Deps**     | None. Plain JS — no Tailwind, no Stimulus, no importmap, no build step    |
 | **Auth**     | Lambdas over the raw request — Devise, Rails 8 auth, Basic auth, anything |
 | **i18n**     | 27 languages, RTL mirrored, English fallback                             |
-| **Theme**    | Follows system light/dark. No config                                     |
+| **Theme**    | Follows your page's CSS `color-scheme`, or the system if it has none      |
 | **Turbo**    | Works with Turbo Drive out of the box                                    |
 | **CSP**      | Carries the request nonce. Works under strict `script-src`               |
 
